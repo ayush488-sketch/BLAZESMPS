@@ -1,0 +1,14 @@
+lands:
+  enabled: true
+  protection-enabled: true
+  bank-enabled: true
+  storage-enabled: true
+  require-land-before-claim: true
+  disabled-worlds: []
+
+settings:
+  default-max-claims: 20
+  default-max-storages: 1
+  duel-min-distance: 1000
+  duel-max-distance: 10000
+  
