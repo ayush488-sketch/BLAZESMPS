@@ -1,0 +1,47 @@
+name: BLAZESMPS
+version: 1.0.0
+main: com.ayush.blazesmp.BLAZESMPS
+api-version: "26.1.2"
+author: Ayush
+softdepend: [Vault, EssentialsX, LuckPerms, PlaceholderAPI, DecentHolograms, TAB]
+
+commands:
+  lands:
+    description: Manage lands, claims, warps, and storage
+    aliases: [land, l]
+  bank:
+    description: Manage land bank balance
+  cf:
+    description: Open coinflip GUI or manage bets
+    aliases: [coinflip]
+  duel:
+    description: Challenge another player to a duel
+  ban:
+    description: Ban a player temporarily or permanently
+  mute:
+    description: Mute a player temporarily or permanently
+  ban-ip:
+    description: Ban an IP address temporarily or permanently
+  mute-ip:
+    description: Mute an IP address temporarily or permanently
+  warn:
+    description: Issue a warning to a player
+
+permissions:
+  blazesmp.claims.20:
+    default: true
+  blazesmp.storage.1:
+    default: true
+  blazesmp.admin.ban:
+    default: op
+  blazesmp.admin.mute:
+    default: op
+  blazesmp.admin.banip:
+    default: op
+  blazesmp.admin.muteip:
+    default: op
+  blazesmp.admin.warn:
+    default: op
+  blazesmp.reload:
+    default: op
+    
