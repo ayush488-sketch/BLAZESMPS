@@ -30,13 +30,13 @@
         </repository>
     </repositories>
 
-          <dependency>
+    <dependencies>
+        <dependency>
             <groupId>io.papermc.paper</groupId>
             <artifactId>paper-api</artifactId>
-            <version>26.1.2.build.74-stable</version>
+            <version>26.1.2.build.72-stable</version>
             <scope>provided</scope>
         </dependency>
-         
         <dependency>
             <groupId>com.github.MilkBowl</groupId>
             <artifactId>VaultAPI</artifactId>
@@ -84,4 +84,3 @@
         </plugins>
     </build>
 </project>
-      
