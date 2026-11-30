@@ -3,11 +3,14 @@ package com.ayush.blazesmp;
 import com.ayush.blazesmp.command.*;
 import com.ayush.blazesmp.listener.LandProtectionListener;
 import com.ayush.blazesmp.listener.ModerationListener;
+import com.ayush.blazesmp.manager.LandFlyManager;
 import com.ayush.blazesmp.manager.LandManager;
 import com.ayush.blazesmp.manager.ModerationManager;
+import com.ayush.blazesmp.manager.RegionTitleManager;
 import com.ayush.blazesmp.placeholder.BlazePlaceholders;
 import net.milkbowl.vault.economy.Economy;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -17,6 +20,8 @@ public final class BLAZESMPS extends JavaPlugin {
     private static BLAZESMPS instance;
     private Economy economy;
     private LandManager landManager;
+    private LandFlyManager landFlyManager;
+    private RegionTitleManager regionTitleManager;
     private ModerationManager moderationManager;
 
     @Override
@@ -29,10 +34,14 @@ public final class BLAZESMPS extends JavaPlugin {
         }
 
         this.landManager = new LandManager(this);
+        this.landFlyManager = new LandFlyManager(this, landManager);
+        this.regionTitleManager = new RegionTitleManager(this);
         this.moderationManager = new ModerationManager(this);
 
-        LandsCommand landsCommand = new LandsCommand(this, landManager);
+        LandsCommand landsCommand = new LandsCommand(this, landManager, landFlyManager);
         registerCommand("lands", landsCommand);
+        registerCommand("settings", landsCommand);
+        registerCommand("fly", landsCommand);
         getServer().getPluginManager().registerEvents(landsCommand, this);
 
         registerCommand("bank", new BankCommand(this, landManager));
@@ -50,7 +59,8 @@ public final class BLAZESMPS extends JavaPlugin {
         registerCommand("mute-ip", moderationCommand);
         registerCommand("warn", moderationCommand);
 
-        getServer().getPluginManager().registerEvents(new LandProtectionListener(this, landManager), this);
+        getServer().getPluginManager().registerEvents(
+                new LandProtectionListener(this, landManager, landFlyManager, regionTitleManager), this);
         getServer().getPluginManager().registerEvents(new ModerationListener(moderationManager), this);
 
         if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) {
@@ -58,11 +68,14 @@ public final class BLAZESMPS extends JavaPlugin {
             getLogger().info("PlaceholderAPI expansion registered.");
         }
 
-        getLogger().info("BLAZESMPS enabled on Paper 26.1.2.");
+        getLogger().info("BLAZESMPS v2.1.0 enabled on Paper 26.1.2.");
     }
 
     @Override
     public void onDisable() {
+        if (landFlyManager != null) {
+            landFlyManager.shutdown();
+        }
         if (landManager != null) {
             landManager.saveLands();
         }
@@ -70,6 +83,14 @@ public final class BLAZESMPS extends JavaPlugin {
             moderationManager.save();
         }
         getLogger().info("BLAZESMPS disabled.");
+    }
+
+    public String msg(String path, String def) {
+        return color(getConfig().getString("messages." + path, def));
+    }
+
+    public String color(String text) {
+        return ChatColor.translateAlternateColorCodes('&', text == null ? "" : text);
     }
 
     private void registerCommand(String name, org.bukkit.command.CommandExecutor executor) {
@@ -107,3 +128,4 @@ public final class BLAZESMPS extends JavaPlugin {
         return moderationManager;
     }
     }
+            
