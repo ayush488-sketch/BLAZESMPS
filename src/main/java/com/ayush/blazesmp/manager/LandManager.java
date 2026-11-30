@@ -60,6 +60,31 @@ public class LandManager {
         return max;
     }
 
+    public int getMaxFlySeconds(Player player) {
+        int defaultMinutes = plugin.getConfig().getInt("settings.default-fly-minutes", 10);
+        int bestMinutes = defaultMinutes;
+        boolean foundCustom = false;
+
+        for (PermissionAttachmentInfo info : player.getEffectivePermissions()) {
+            if (!info.getValue()) continue;
+            String perm = info.getPermission().toLowerCase(Locale.ROOT);
+            if (perm.equals("blazesmp.fly.unlimited") || perm.equals("blazesmp.fly.*")) {
+                return -1;
+            }
+            if (perm.startsWith("blazesmp.fly.")) {
+                try {
+                    int mins = Integer.parseInt(perm.substring("blazesmp.fly.".length()));
+                    if (!foundCustom || mins > bestMinutes) {
+                        bestMinutes = mins;
+                        foundCustom = true;
+                    }
+                } catch (NumberFormatException ignored) {
+                }
+            }
+        }
+        return bestMinutes < 0 ? -1 : bestMinutes * 60;
+    }
+
     public LandData createLand(String name, UUID owner) {
         String key = name.toLowerCase(Locale.ROOT);
         if (landsByName.containsKey(key)) return null;
@@ -153,6 +178,12 @@ public class LandManager {
             yaml.set(path + ".banned", land.getBanned().stream().map(UUID::toString).toList());
             yaml.set(path + ".chunks", new ArrayList<>(land.getClaimedChunks()));
 
+            yaml.set(path + ".settings.pvp", land.isPvpEnabled());
+            yaml.set(path + ".settings.mobs-spawn", land.isMobsSpawnEnabled());
+            yaml.set(path + ".settings.fullbright", land.isFullbrightEnabled());
+            yaml.set(path + ".settings.phantoms-spawn", land.isPhantomsSpawnEnabled());
+            yaml.set(path + ".settings.explosion-damage", land.isExplosionDamageEnabled());
+
             for (Map.Entry<String, Location> w : land.getWarps().entrySet()) {
                 Location l = w.getValue();
                 if (l.getWorld() != null) {
@@ -194,6 +225,12 @@ public class LandManager {
             UUID owner = UUID.fromString(Objects.requireNonNull(sec.getString("owner")));
             LandData land = new LandData(name, owner);
             land.setBankBalance(sec.getDouble("bank", 0.0));
+
+            land.setPvpEnabled(sec.getBoolean("settings.pvp", false));
+            land.setMobsSpawnEnabled(sec.getBoolean("settings.mobs-spawn", true));
+            land.setFullbrightEnabled(sec.getBoolean("settings.fullbright", false));
+            land.setPhantomsSpawnEnabled(sec.getBoolean("settings.phantoms-spawn", true));
+            land.setExplosionDamageEnabled(sec.getBoolean("settings.explosion-damage", false));
 
             for (String s : sec.getStringList("trusted")) {
                 land.getTrusted().add(UUID.fromString(s));
@@ -239,5 +276,5 @@ public class LandManager {
             landsByName.put(name.toLowerCase(Locale.ROOT), land);
         }
     }
-                      }
-                                       
+             }
+                
