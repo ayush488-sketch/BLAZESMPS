@@ -447,4 +447,170 @@ public class LandsCommand implements CommandExecutor, Listener {
             try {
                 storageIndex = Integer.parseInt(args[1]);
             } catch (NumberFormatException e) {
+                                player.sendMessage("§cInvalid storage number. Example: /lands storage 1");
+                return;
+            }
+        }
+
+        int maxStorages = landManager.getMaxStorages(player);
+        if (storageIndex < 1 || storageIndex > maxStorages) {
+            player.sendMessage(plugin.msg("storage-limit", "&cYou only have &e%max% &cstorage page(s) unlocked.")
+                    .replace("%max%", String.valueOf(maxStorages)));
+            return;
+        }
+
+        LandData land = getTargetLandForAccess(player);
+        if (land == null) {
+            player.sendMessage(plugin.msg("no-land-access", "&cYou do not have access to any land."));
+            return;
+        }
+
+        player.openInventory(land.getStorageInventory(storageIndex));
+    }
+
+    public void openSettingsGui(Player player) {
+        LandData land = getTargetLandForOwner(player);
+        if (land == null) {
+            player.sendMessage(plugin.msg("no-land-owned", "&cYou do not own a land."));
+            return;
+        }
+
+        Inventory gui = Bukkit.createInventory(null, 27, "§8Land Settings: §6" + land.getName());
+
+        gui.setItem(10, createToggleItem(Material.DIAMOND_SWORD, "§cLand PvP", land.isPvpEnabled(),
+                "Allow or block PvP combat inside your land"));
+        gui.setItem(11, createToggleItem(Material.ZOMBIE_HEAD, "§aMobs Spawn", land.isMobsSpawnEnabled(),
+                "Allow or block hostile & passive mob spawning"));
+        gui.setItem(13, createToggleItem(Material.GLOWSTONE, "§eFullbright", land.isFullbrightEnabled(),
+                "Give permanent night vision inside your land"));
+        gui.setItem(15, createToggleItem(Material.PHANTOM_MEMBRANE, "§bPhantoms Spawn", land.isPhantomsSpawnEnabled(),
+                "Allow or block phantom spawning in your land"));
+        gui.setItem(16, createToggleItem(Material.TNT, "§4Explosion Damage", land.isExplosionDamageEnabled(),
+                "Allow or block TNT & creeper block explosions"));
+
+        player.openInventory(gui);
+    }
+
+    private ItemStack createToggleItem(Material mat, String title, boolean enabled, String desc) {
+        ItemStack item = new ItemStack(mat);
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.setDisplayName(title);
+            meta.setLore(List.of(
+                    "§7" + desc,
+                    "",
+                    "§7Status: " + (enabled ? "§a§lON" : "§c§lOFF"),
+                    "§eClick to toggle"
+            ));
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
+    private void handleDeletePrompt(Player player, String[] args) {
+        if (args.length < 2) {
+            player.sendMessage("§cUsage: /lands delete <landname>");
+            return;
+        }
+        LandData land = landManager.getLandByName(args[1]);
+        if (land == null) {
+            player.sendMessage(plugin.msg("land-not-found", "&cLand not found."));
+            return;
+        }
+        if (!land.getOwner().equals(player.getUniqueId()) && !player.isOp()) {
+            player.sendMessage(plugin.msg("not-owner", "&cOnly the land owner can do this."));
+            return;
+        }
+
+        pendingDelete.put(player.getUniqueId(), land.getName());
+        Inventory gui = Bukkit.createInventory(null, 27, "§8Delete Land: §c" + land.getName());
+
+        ItemStack confirm = new ItemStack(Material.LIME_WOOL);
+        ItemMeta cMeta = confirm.getItemMeta();
+        if (cMeta != null) {
+            cMeta.setDisplayName("§a§lCONFIRM DELETE");
+            cMeta.setLore(List.of("§7Click to permanently delete this land."));
+            confirm.setItemMeta(cMeta);
+        }
+
+        ItemStack cancel = new ItemStack(Material.RED_WOOL);
+        ItemMeta xMeta = cancel.getItemMeta();
+        if (xMeta != null) {
+            xMeta.setDisplayName("§c§lCANCEL");
+            xMeta.setLore(List.of("§7Click to cancel land deletion."));
+            cancel.setItemMeta(xMeta);
+        }
+
+        gui.setItem(11, confirm);
+        gui.setItem(15, cancel);
+        player.openInventory(gui);
+    }
+
+    @EventHandler
+    public void onInventoryClick(InventoryClickEvent event) {
+        if (!(event.getWhoClicked() instanceof Player player)) return;
+        String title = event.getView().getTitle();
+
+        if (title.startsWith("§8Land Settings: §6")) {
+            event.setCancelled(true);
+            String landName = title.substring("§8Land Settings: §6".length()).trim();
+            LandData land = landManager.getLandByName(landName);
+            if (land == null || (!land.getOwner().equals(player.getUniqueId()) && !player.isOp())) {
+                player.closeInventory();
+                return;
+            }
+
+            int slot = event.getRawSlot();
+            switch (slot) {
+                case 10 -> land.setPvpEnabled(!land.isPvpEnabled());
+                case 11 -> land.setMobsSpawnEnabled(!land.isMobsSpawnEnabled());
+                case 13 -> {
+                    land.setFullbrightEnabled(!land.isFullbrightEnabled());
+                    flyManager.handleLocationCheck(player);
+                }
+                case 15 -> land.setPhantomsSpawnEnabled(!land.isPhantomsSpawnEnabled());
+                case 16 -> land.setExplosionDamageEnabled(!land.isExplosionDamageEnabled());
+                default -> {
+                    return;
+                }
+            }
+            landManager.saveLands();
+            openSettingsGui(player);
+            return;
+        }
+
+        if (!title.startsWith("§8Delete Land: §c")) return;
+
+        event.setCancelled(true);
+        ItemStack clicked = event.getCurrentItem();
+        if (clicked == null || clicked.getType() == Material.AIR) return;
+
+        String landName = pendingDelete.remove(player.getUniqueId());
+        player.closeInventory();
+
+        if (clicked.getType() == Material.LIME_WOOL && landName != null) {
+            if (landManager.deleteLand(landName)) {
+                player.sendMessage(plugin.msg("land-deleted", "&aLand &e%land% &ahas been deleted.")
+                        .replace("%land%", landName));
+            }
+        } else if (clicked.getType() == Material.RED_WOOL) {
+            player.sendMessage(plugin.msg("land-delete-cancelled", "&eLand deletion cancelled."));
+        }
+    }
+
+    private LandData getTargetLandForOwner(Player player) {
+        LandData here = landManager.getLandAt(player.getLocation());
+        if (here != null && here.getOwner().equals(player.getUniqueId())) return here;
+        List<LandData> owned = landManager.getLandsOwnedBy(player.getUniqueId());
+        return owned.isEmpty() ? null : owned.get(0);
+    }
+
+    private LandData getTargetLandForAccess(Player player) {
+        LandData here = landManager.getLandAt(player.getLocation());
+        if (here != null && here.hasAccess(player.getUniqueId())) return here;
+        List<LandData> acc = landManager.getAccessibleLands(player.getUniqueId());
+        return acc.isEmpty() ? null : acc.get(0);
+    }
+                                          }
+    
     
