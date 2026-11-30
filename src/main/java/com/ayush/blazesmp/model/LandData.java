@@ -19,6 +19,12 @@ public class LandData {
     private double bankBalance = 0.0;
     private final Map<Integer, List<ItemStack>> storageContents = new HashMap<>();
 
+    private boolean pvpEnabled = false;
+    private boolean mobsSpawnEnabled = true;
+    private boolean fullbrightEnabled = false;
+    private boolean phantomsSpawnEnabled = true;
+    private boolean explosionDamageEnabled = false;
+
     public LandData(String name, UUID owner) {
         this.name = name;
         this.owner = owner;
@@ -64,8 +70,54 @@ public class LandData {
         return storageContents;
     }
 
+    public boolean isPvpEnabled() {
+        return pvpEnabled;
+    }
+
+    public void setPvpEnabled(boolean pvpEnabled) {
+        this.pvpEnabled = pvpEnabled;
+    }
+
+    public boolean isMobsSpawnEnabled() {
+        return mobsSpawnEnabled;
+    }
+
+    public void setMobsSpawnEnabled(boolean mobsSpawnEnabled) {
+        this.mobsSpawnEnabled = mobsSpawnEnabled;
+    }
+
+    public boolean isFullbrightEnabled() {
+        return fullbrightEnabled;
+    }
+
+    public void setFullbrightEnabled(boolean fullbrightEnabled) {
+        this.fullbrightEnabled = fullbrightEnabled;
+    }
+
+    public boolean isPhantomsSpawnEnabled() {
+        return phantomsSpawnEnabled;
+    }
+
+    public void setPhantomsSpawnEnabled(boolean phantomsSpawnEnabled) {
+        this.phantomsSpawnEnabled = phantomsSpawnEnabled;
+    }
+
+    public boolean isExplosionDamageEnabled() {
+        return explosionDamageEnabled;
+    }
+
+    public void setExplosionDamageEnabled(boolean explosionDamageEnabled) {
+        this.explosionDamageEnabled = explosionDamageEnabled;
+    }
+
     public boolean hasAccess(UUID playerId) {
         return playerId.equals(owner) || trusted.contains(playerId);
+    }
+
+    public Set<UUID> getAllMembers() {
+        Set<UUID> all = new HashSet<>(trusted);
+        all.add(owner);
+        return all;
     }
 
     public Inventory getStorageInventory(int index) {
@@ -93,4 +145,4 @@ public class LandData {
     public static String chunkKey(World world, int chunkX, int chunkZ) {
         return world.getName() + ":" + chunkX + ":" + chunkZ;
     }
-          }
+    }
