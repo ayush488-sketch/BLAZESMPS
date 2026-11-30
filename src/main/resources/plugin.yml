@@ -1,14 +1,18 @@
 name: BLAZESMPS
-version: 1.0.0
+version: 2.1.0
 main: com.ayush.blazesmp.BLAZESMPS
 api-version: "26.1.2"
 author: Ayush
-softdepend: [Vault, EssentialsX, LuckPerms, PlaceholderAPI, DecentHolograms, TAB]
+softdepend: [Vault, EssentialsX, LuckPerms, PlaceholderAPI, DecentHolograms, TAB, WorldGuard, WorldEdit]
 
 commands:
   lands:
-    description: Manage lands, claims, warps, and storage
+    description: Manage lands, claims, trust, fly, settings, warps, and storage
     aliases: [land, l]
+  settings:
+    description: Open land settings GUI
+  fly:
+    description: Toggle land flight inside your claimed land
   bank:
     description: Manage land bank balance
   cf:
@@ -31,6 +35,8 @@ permissions:
   blazesmp.claims.20:
     default: true
   blazesmp.storage.1:
+    default: true
+  blazesmp.fly.10:
     default: true
   blazesmp.admin.ban:
     default: op
