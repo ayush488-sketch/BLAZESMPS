@@ -9,6 +9,89 @@ lands:
 settings:
   default-max-claims: 20
   default-max-storages: 1
+  default-fly-minutes: 10
   duel-min-distance: 1000
   duel-max-distance: 10000
+
+regions:
+  titles-enabled: true
+  safe-zone-title: "&6&l%region%"
+  safe-zone-subtitle: "&a&lYOU'RE IN THE SAFE ZONE"
+  wilderness-title: "&a&lWILDERNESS"
+  wilderness-subtitle: "&0&lFELL THE WILD &cYOU'RE IN DANGER ZONE"
+
+messages:
+  # General
+  only-players: "&cOnly players can execute this command."
+  no-permission: "&cYou do not have permission to do that."
+  reload-success: "&aBLAZESMPS configuration and lands reloaded successfully."
+  lands-disabled: "&cLands module is currently disabled."
+  world-disabled: "&cLand claiming is disabled in this world."
+
+  # Land Creation & Claiming
+  land-created: "&aLand &e%land% &acreated! Use &e/lands claim &ato claim chunks."
+  land-exists: "&cA land with that name already exists."
+  land-not-found: "&cLand not found."
+  no-land-owned: "&cYou do not own a land."
+  no-land-access: "&cYou do not have access to any land."
+  require-land-first: "&cCreate a land first using &e/lands create <landname>&c."
+  already-claimed: "&cThis chunk is already claimed by &e%land%&c."
+  not-claimed: "&cThis chunk is not claimed by any land."
+  not-owner: "&cOnly the land owner can do this."
+  out-of-claims: "&cYou don't have any more claims left"
+  chunk-claimed: "&aClaimed full chunk (&e%x%, %z%&a) for land &e%land%&a. (&7%current%/%max%&a)"
+  chunk-unclaimed: "&aChunk unclaimed successfully."
+  land-deleted: "&aLand &e%land% &ahas been deleted."
+  land-delete-cancelled: "&eLand deletion cancelled."
+
+  # Protection & Ban
+  protected-break: "&cThis chunk is claimed by &e%land%&c."
+  protected-place: "&cYou cannot place blocks inside claimed land &e%land%&c."
+  protected-interact: "&cYou must be trusted to interact in land &e%land%&c."
+  pvp-disabled: "&cPvP is disabled in this land."
+  land-banned-enter: "&cYou have been banned from the land %land%"
+  land-banned-kicked: "&cYou have been banned from the land %land%"
+  land-ban-success: "&cBanned &e%player% &cfrom land &e%land%&c."
+  land-unban-success: "&aUnbanned &e%player% &afrom land &e%land%&a."
+  cannot-target-self: "&cYou cannot target yourself."
+
+  # Trust & Invites
+  player-not-online: "&cPlayer '%player%' must be online to receive a trust invite."
+  already-trusted: "&e%player% is already trusted in your land."
+  trust-confirm-prompt: "&eAre you sure and want to trust the player &b%player%"
+  trust-confirm-cancelled: "&cTrust request cancelled."
+  no-pending-confirm: "&cYou have no pending trust confirmation."
+  trust-invite-sent: "&aTrust invitation sent to &e%player%&a."
+  trust-invite-received: "&e%owner% wants to trust you in the land &6%land%"
+  no-pending-invite: "&cYou do not have any pending land trust invite."
+  trust-invite-declined-target: "&cYou declined the trust invite for land &e%land%&c."
+  trust-invite-declined-owner: "&c%player% declined your land trust invitation."
+  trust-member-joined: "&a%player% is now a member of the land %land%"
+  untrust-success: "&eRemoved trusted access from &f%player%&e."
+
+  # Warps & Storage
+  warp-set: "&aLand warp &e%warp% &aset."
+  warp-teleported: "&aTeleported to land warp &e%warp%&a."
+  warp-not-found: "&cNo accessible land warp found with that name."
+  warp-stand-inside: "&cYou must be standing in an accessible land to set a warp."
+  storage-disabled: "&cLand storage is currently disabled."
+  storage-limit: "&cYou only have &e%max% &cstorage page(s) unlocked."
+
+  # Land Fly
+  fly-enabled: "&aFly enabled"
+  fly-disabled: "&cFly disabled"
+  fly-disabling-countdown-start: "&cFly disabling in 5 seconds"
+  fly-countdown-number: "&c%seconds%"
+  fly-outside-error: "&cYou can only enable land fly inside a land you own or are trusted in."
+  fly-time-expired: "&cYour land fly time has expired."
+  fly-time-remaining: "&7Land fly time remaining: &e%minutes% minute(s) &7(%seconds%s)"
+  fly-already-creative: "&eYou already have flight in your current gamemode."
+
+  # Bank
+  bank-disabled: "&cLand bank is currently disabled."
+  bank-no-vault: "&cVault economy provider is not available."
+  bank-not-enough-money: "&cYou do not have enough balance."
+  bank-insufficient-funds: "&cInsufficient land bank balance. Available: &e$%balance%"
+  bank-deposited: "&aDeposited &e$%amount% &ainto land bank &e%land%&a. New balance: &e$%balance%"
+  bank-withdrawn: "&aWithdrew &e$%amount% &afrom land bank. Remaining balance: &e$%balance%"
   
