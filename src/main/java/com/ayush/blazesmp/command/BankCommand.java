@@ -25,18 +25,18 @@ public class BankCommand implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage("§cOnly players can execute this command.");
+            sender.sendMessage(plugin.msg("only-players", "&cOnly players can execute this command."));
             return true;
         }
 
         if (!plugin.getConfig().getBoolean("lands.bank-enabled", true)) {
-            player.sendMessage("§cLand bank is currently disabled.");
+            player.sendMessage(plugin.msg("bank-disabled", "&cLand bank is currently disabled."));
             return true;
         }
 
         Economy econ = plugin.getEconomy();
         if (econ == null) {
-            player.sendMessage("§cVault economy provider is not available.");
+            player.sendMessage(plugin.msg("bank-no-vault", "&cVault economy provider is not available."));
             return true;
         }
 
@@ -65,33 +65,39 @@ public class BankCommand implements CommandExecutor {
         }
 
         if (land == null) {
-            player.sendMessage("§cYou do not have access to any land.");
+            player.sendMessage(plugin.msg("no-land-access", "&cYou do not have access to any land."));
             return true;
         }
 
         String action = args[0].toLowerCase(Locale.ROOT);
         if (action.equals("add")) {
             if (!econ.has(player, amount)) {
-                player.sendMessage("§cYou do not have enough balance.");
+                player.sendMessage(plugin.msg("bank-not-enough-money", "&cYou do not have enough balance."));
                 return true;
             }
             econ.withdrawPlayer(player, amount);
             land.setBankBalance(land.getBankBalance() + amount);
             landManager.saveLands();
-            player.sendMessage("§aDeposited §e$" + amount + " §ainto land bank §e" + land.getName() + "§a. New balance: §e$" + land.getBankBalance());
+            player.sendMessage(plugin.msg("bank-deposited", "&aDeposited &e$%amount% &ainto land bank &e%land%&a. New balance: &e$%balance%")
+                    .replace("%amount%", String.valueOf(amount))
+                    .replace("%land%", land.getName())
+                    .replace("%balance%", String.valueOf(land.getBankBalance())));
         } else if (action.equals("take")) {
             if (land.getBankBalance() < amount) {
-                player.sendMessage("§cInsufficient land bank balance. Available: §e$" + land.getBankBalance());
+                player.sendMessage(plugin.msg("bank-insufficient-funds", "&cInsufficient land bank balance. Available: &e$%balance%")
+                        .replace("%balance%", String.valueOf(land.getBankBalance())));
                 return true;
             }
             land.setBankBalance(land.getBankBalance() - amount);
             econ.depositPlayer(player, amount);
             landManager.saveLands();
-            player.sendMessage("§aWithdrew §e$" + amount + " §afrom land bank. Remaining balance: §e$" + land.getBankBalance());
+            player.sendMessage(plugin.msg("bank-withdrawn", "&aWithdrew &e$%amount% &afrom land bank. Remaining balance: &e$%balance%")
+                    .replace("%amount%", String.valueOf(amount))
+                    .replace("%balance%", String.valueOf(land.getBankBalance())));
         } else {
             player.sendMessage("§cUsage: /bank add <amount> or /bank take <amount>");
         }
         return true;
     }
-                                              }
-                  
+                }
+        
